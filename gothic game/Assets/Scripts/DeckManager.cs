@@ -1,71 +1,63 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
-public class DeckManager : MonoBehaviour
+public abstract class DeckManager : MonoBehaviour
 {
-    public List<Card> Deck { get; private set; } = new List<Card>();
+    protected List<Card> deck = new List<Card>();
 
-    private void Start()
+    public IReadOnlyList<Card> Cards => deck;
+    public int RemainingCards => deck.Count;
+
+    protected virtual void Start()
     {
+        InitializeDeck();
+    }
+
+    public void InitializeDeck()
+    {
+        deck.Clear();
+
         CreateDeck();
         ShuffleDeck();
         DebugLogDeck();
     }
 
-    private void CreateDeck()
+    protected abstract void CreateDeck();
+
+    public Card DrawCard()
     {
-        Deck.Clear();
-
-        CardSuit[] suits =
+        if (deck.Count == 0)
         {
-            CardSuit.Hearts,
-            CardSuit.Diamonds,
-            CardSuit.Clubs,
-            CardSuit.Spades
-        };
-
-        CardRank[] ranks =
-        {
-            CardRank.Six,
-            CardRank.Seven,
-            CardRank.Eight,
-            CardRank.Nine,
-            CardRank.Ten,
-            CardRank.Jack,
-            CardRank.Queen,
-            CardRank.King,
-            CardRank.Ace
-        };
-
-        foreach (CardSuit suit in suits)
-        {
-            foreach (CardRank rank in ranks)
-            {
-                Deck.Add(new Card(suit, rank));
-            }
+            Debug.LogWarning($"{GetType().Name}: Deck is empty!");
+            return null;
         }
+
+        Card topCard = deck[0];
+        deck.RemoveAt(0);
+
+        return topCard;
     }
 
-    private void ShuffleDeck()
+    protected void ShuffleDeck()
     {
-        for (int i = Deck.Count - 1; i > 0; i--)
+        for (int i = deck.Count - 1; i > 0; i--)
         {
             int randomIndex = Random.Range(0, i + 1);
 
-            Card temp = Deck[i];
-            Deck[i] = Deck[randomIndex];
-            Deck[randomIndex] = temp;
+            Card temp = deck[i];
+            deck[i] = deck[randomIndex];
+            deck[randomIndex] = temp;
         }
     }
 
-    private void DebugLogDeck()
+    protected void DebugLogDeck()
     {
-        Debug.Log($"Mavy's Durak Deck - Total Cards: {Deck.Count}");
+        string deckOrder = string.Join(", ", deck.Select(card => card.ToString()));
 
-        for (int i = 0; i < Deck.Count; i++)
-        {
-            Debug.Log($"Deck Position {i + 1}: {Deck[i]}");
-        }
+        Debug.Log(
+            $"{GetType().Name} | Total: {deck.Count}\n{deckOrder}"
+        );
     }
 }

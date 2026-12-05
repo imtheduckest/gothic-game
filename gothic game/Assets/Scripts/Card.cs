@@ -12,6 +12,10 @@ public enum CardSuit
 
 public enum CardRank
 {
+    Two = 2,
+    Three = 3,
+    Four = 4,
+    Five = 5,
     Six = 6,
     Seven = 7,
     Eight = 8,
@@ -26,19 +30,32 @@ public enum CardRank
 [System.Serializable]
 public class Card
 {
-    public CardSuit Suit;
-    public CardRank Rank;
+    public CardSuit Suit { get; private set; }
+    public CardRank Rank { get; private set; }
+    public bool IsJoker { get; private set; }
 
     public Card(CardSuit suit, CardRank rank)
     {
         Suit = suit;
         Rank = rank;
+        IsJoker = false;
+    }
+
+    public Card()
+    {
+        IsJoker = true;
     }
 
     public override string ToString()
     {
+        if (IsJoker) return "Joker";
+
         string rankName = Rank switch
         {
+            CardRank.Two => "2",
+            CardRank.Three => "3",
+            CardRank.Four => "4",
+            CardRank.Five => "5",
             CardRank.Six => "6",
             CardRank.Seven => "7",
             CardRank.Eight => "8",
