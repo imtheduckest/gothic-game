@@ -10,11 +10,6 @@ public abstract class DeckManager : MonoBehaviour
     public IReadOnlyList<Card> Cards => deck;
     public int RemainingCards => deck.Count;
 
-    protected virtual void Start()
-    {
-        InitializeDeck();
-    }
-
     public void InitializeDeck()
     {
         deck.Clear();
@@ -52,7 +47,7 @@ public abstract class DeckManager : MonoBehaviour
         }
     }
 
-    protected void DebugLogDeck()
+    public void DebugLogDeck() //change later to protected
     {
         string deckOrder = string.Join(", ", deck.Select(card => card.ToString()));
 
