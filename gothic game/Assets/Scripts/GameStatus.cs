@@ -35,7 +35,7 @@ public abstract class GameStatus : MonoBehaviour
         }
     }
 
-    protected virtual void Start()
+    protected virtual void Awake()
     {
         InitializeGame();
     }
